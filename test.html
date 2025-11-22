@@ -1,0 +1,1320 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>新晨教育-乐嘉性格色彩测试</title>
+  <!-- 引入外部资源 -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+  <!-- 新增Chart.js库用于饼图展示 -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.8/dist/chart.umd.min.js"></script>
+  
+  <!-- 配置Tailwind CSS -->
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            // 乐嘉性格色彩核心颜色
+            red: '#E74C3C',
+            blue: '#3498DB',
+            yellow: '#F1C40F',
+            green: '#2ECC71',
+            dark: '#2C3E50',
+            light: '#ECF0F1'
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+        },
+      }
+    }
+  </script>
+  
+  <!-- 自定义工具类 -->
+  <style type="text/tailwindcss">
+    @layer utilities {
+      .content-auto {
+        content-visibility: auto;
+      }
+      .text-shadow {
+        text-shadow: 0 2px 4px rgba(0,0,0,0.1);
+      }
+      .card-hover {
+        @apply transition-all duration-300 hover:shadow-lg hover:-translate-y-1;
+      }
+      .btn-primary {
+        @apply bg-dark text-white font-medium py-3 px-6 rounded-lg shadow-md transition-all duration-300 hover:shadow-lg hover:bg-opacity-90 focus:outline-none focus:ring-2 focus:ring-offset-2;
+      }
+      .btn-color {
+        @apply font-medium py-2 px-4 rounded-lg shadow-md transition-all duration-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-offset-2;
+      }
+      /* 选中选项的工具类 - 统一颜色样式 */
+      .option-selected {
+        @apply relative overflow-hidden border-2 border-dark bg-gray-50 shadow-md transform translate-y-[-2px];
+      }
+      .option-selected::before {
+        content: '✓';
+        @apply absolute top-2 right-2 text-white bg-dark rounded-full w-6 h-6 flex items-center justify-center text-sm font-bold;
+      }
+    }
+  </style>
+  
+  <style>
+    /* 全局样式 */
+    body {
+      scroll-behavior: smooth;
+    }
+    
+    /* 动画效果 */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    
+    .animate-fade-in {
+      animation: fadeIn 0.5s ease forwards;
+    }
+    
+    .option-card {
+      transition: all 0.3s ease;
+    }
+    
+    .option-card:hover {
+      transform: translateY(-5px);
+    }
+    
+    /* 进度条动画 */
+    .progress-bar {
+      transition: width 0.5s ease;
+    }
+    
+    /* 颜色标签样式 */
+    .color-tag {
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .color-tag::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.1;
+      transition: opacity 0.3s ease;
+    }
+    
+    .color-tag.red::after { background-color: #E74C3C; }
+    .color-tag.blue::after { background-color: #3498DB; }
+    .color-tag.yellow::after { background-color: #F1C40F; }
+    .color-tag.green::after { background-color: #2ECC71; }
+    
+    .color-tag:hover::after {
+      opacity: 0.2;
+    }
+    
+    /* 移除原有的颜色特定选中样式，统一使用工具类样式 */
+    /* 选项文字高亮 - 保持不变 */
+    .option-card.option-selected span {
+      font-weight: 500;
+    }
+    
+    /* 饼图容器样式 */
+    .chart-container {
+      position: relative;
+      height: 300px;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 font-sans text-dark">
+  <!-- 顶部导航栏 -->
+  <nav id="navbar" class="fixed w-full bg-white bg-opacity-95 shadow-sm z-50 transition-all duration-300">
+    <div class="container mx-auto px-4 py-3 flex justify-between items-center">
+      <div class="flex items-center space-x-2">
+        <div class="flex space-x-1">
+          <div class="w-6 h-6 rounded-full bg-red"></div>
+          <div class="w-6 h-6 rounded-full bg-blue"></div>
+          <div class="w-6 h-6 rounded-full bg-yellow"></div>
+          <div class="w-6 h-6 rounded-full bg-green"></div>
+        </div>
+        <span class="text-xl font-bold">新晨教育-乐嘉性格色彩测试</span>
+      </div>
+      <div class="hidden md:flex items-center space-x-6">
+        <a href="#intro" class="text-gray-600 hover:text-dark transition-colors">测试介绍</a>
+        <a href="#test" class="text-gray-600 hover:text-dark transition-colors">开始测试</a>
+        <a href="#about" class="text-gray-600 hover:text-dark transition-colors">关于性格色彩</a>
+      </div>
+      <button id="mobile-menu-btn" class="md:hidden text-gray-600 focus:outline-none">
+        <i class="fa fa-bars text-xl"></i>
+      </button>
+    </div>
+    <!-- 移动端菜单 -->
+    <div id="mobile-menu" class="hidden md:hidden bg-white shadow-md absolute w-full">
+      <div class="container mx-auto px-4 py-2 flex flex-col space-y-3">
+        <a href="#intro" class="text-gray-600 hover:text-dark py-2 transition-colors">测试介绍</a>
+        <a href="#test" class="text-gray-600 hover:text-dark py-2 transition-colors">开始测试</a>
+        <a href="#about" class="text-gray-600 hover:text-dark py-2 transition-colors">关于性格色彩</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- 英雄区域 -->
+  <header class="pt-24 pb-16 md:pt-32 md:pb-24 bg-gradient-to-b from-white to-gray-50">
+    <div class="container mx-auto px-4 flex flex-col md:flex-row items-center">
+      <div class="md:w-1/2 mb-10 md:mb-0 animate-fade-in" style="animation-delay: 0.1s;">
+        <h1 class="text-[clamp(2rem,5vw,3.5rem)] font-bold leading-tight mb-4">
+          发现你的<span class="text-red">真实</span>性格
+          <span class="block mt-2">解锁人生无限可能</span>
+        </h1>
+        <p class="text-gray-600 text-lg mb-8 max-w-lg">
+          基于乐嘉性格色彩学，通过30道专业题目，精准分析你的性格类型，助你更好地了解自己、改善人际关系。
+        </p>
+        <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+          <a href="#test" class="btn-primary text-center">
+            立即开始测试 <i class="fa fa-arrow-right ml-2"></i>
+          </a>
+          <a href="#intro" class="btn-primary bg-white text-dark border border-gray-300 text-center">
+            了解测试详情
+          </a>
+        </div>
+      </div>
+      <div class="md:w-1/2 animate-fade-in" style="animation-delay: 0.3s;">
+        <div class="relative">
+          <div class="absolute -top-10 -left-10 w-40 h-40 rounded-full bg-red bg-opacity-10 blur-2xl"></div>
+          <div class="absolute -bottom-10 -right-10 w-40 h-40 rounded-full bg-blue bg-opacity-10 blur-2xl"></div>
+          <div class="relative grid grid-cols-2 gap-4">
+            <div class="bg-red bg-opacity-5 rounded-2xl p-6 shadow-sm card-hover">
+              <div class="w-16 h-16 rounded-full bg-red flex items-center justify-center mb-4">
+                <i class="fa fa-fire text-white text-2xl"></i>
+              </div>
+              <h3 class="text-xl font-bold text-red mb-2">红色性格</h3>
+              <p class="text-gray-600">热情似火，充满活力与创造力</p>
+            </div>
+            <div class="bg-blue bg-opacity-5 rounded-2xl p-6 shadow-sm card-hover">
+              <div class="w-16 h-16 rounded-full bg-blue flex items-center justify-center mb-4">
+                <i class="fa fa-water text-white text-2xl"></i>
+              </div>
+              <h3 class="text-xl font-bold text-blue mb-2">蓝色性格</h3>
+              <p class="text-gray-600">冷静理性，追求完美与精准</p>
+            </div>
+            <div class="bg-yellow bg-opacity-5 rounded-2xl p-6 shadow-sm card-hover">
+              <div class="w-16 h-16 rounded-full bg-yellow flex items-center justify-center mb-4">
+                <i class="fa fa-sun-o text-white text-2xl"></i>
+              </div>
+              <h3 class="text-xl font-bold text-yellow mb-2">黄色性格</h3>
+              <p class="text-gray-600">果断坚定，目标导向与领导力</p>
+            </div>
+            <div class="bg-green bg-opacity-5 rounded-2xl p-6 shadow-sm card-hover">
+              <div class="w-16 h-16 rounded-full bg-green flex items-center justify-center mb-4">
+                <i class="fa fa-leaf text-white text-2xl"></i>
+              </div>
+              <h3 class="text-xl font-bold text-green mb-2">绿色性格</h3>
+              <p class="text-gray-600">温和友善，追求和谐与稳定</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- 测试介绍区域 -->
+  <section id="intro" class="py-16 bg-white">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold mb-4">什么是性格色彩测试？</h2>
+        <p class="text-gray-600 max-w-2xl mx-auto">乐嘉性格色彩学将人的性格分为红、蓝、黄、绿四种，每种颜色代表不同的性格特质和行为模式</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 gap-8 lg:gap-12">
+        <div class="bg-gray-50 rounded-2xl p-8 shadow-sm">
+          <h3 class="text-xl font-bold mb-6 flex items-center">
+            <i class="fa fa-info-circle text-dark mr-3"></i> 测试说明
+          </h3>
+          <ul class="space-y-4">
+            <li class="flex items-start">
+              <i class="fa fa-check-circle text-green mt-1 mr-3"></i>
+              <span>本测试包含30道题目，每道题有4个选项，分别对应红、蓝、黄、绿四种性格</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fa fa-check-circle text-green mt-1 mr-3"></i>
+              <span>请根据你的真实情况选择最符合你的选项，不要刻意迎合或回避</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fa fa-check-circle text-green mt-1 mr-3"></i>
+              <span>测试时间约8-10分钟，请在不受干扰的环境下完成</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fa fa-check-circle text-green mt-1 mr-3"></i>
+              <span>最终结果将显示你的主导性格色彩及次要性格色彩</span>
+            </li>
+          </ul>
+        </div>
+
+        <div class="bg-gray-50 rounded-2xl p-8 shadow-sm">
+          <h3 class="text-xl font-bold mb-6 flex items-center">
+            <i class="fa fa-lightbulb-o text-dark mr-3"></i> 测试价值
+          </h3>
+          <ul class="space-y-4">
+            <li class="flex items-start">
+              <i class="fa fa-check-circle text-green mt-1 mr-3"></i>
+              <span>深入了解自己的性格优势与潜在盲点</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fa fa-check-circle text-green mt-1 mr-3"></i>
+              <span>改善人际关系，更好地与不同性格的人沟通协作</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fa fa-check-circle text-green mt-1 mr-3"></i>
+              <span>明确职业发展方向，发挥性格优势</span>
+            </li>
+            <li class="flex items-start">
+              <i class="fa fa-check-circle text-green mt-1 mr-3"></i>
+              <span>提升自我认知，实现个人成长与突破</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="mt-12 text-center">
+        <a href="#test" class="btn-primary inline-block">
+          准备就绪，开始测试 <i class="fa fa-arrow-right ml-2"></i>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 测试区域 -->
+  <section id="test" class="py-16 bg-gray-50">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold mb-4">性格色彩测试</h2>
+        <p class="text-gray-600 max-w-2xl mx-auto">请根据你的真实感受选择最符合你的选项，不要思考太久</p>
+      </div>
+
+      <!-- 进度条 -->
+      <div class="max-w-2xl mx-auto mb-10">
+        <div class="flex justify-between text-sm text-gray-500 mb-2">
+          <span>进度</span>
+          <span id="progress-text">0/30</span>
+        </div>
+        <div class="h-2 bg-gray-200 rounded-full overflow-hidden">
+          <div id="progress-bar" class="progress-bar h-full bg-dark rounded-full w-0"></div>
+        </div>
+      </div>
+
+      <!-- 测试容器 -->
+      <div class="max-w-3xl mx-auto">
+        <!-- 测试引导页 -->
+        <div id="test-intro" class="bg-white rounded-2xl p-8 shadow-sm animate-fade-in">
+          <div class="text-center mb-8">
+            <div class="w-20 h-20 rounded-full bg-dark flex items-center justify-center mx-auto mb-4">
+              <i class="fa fa-question-circle text-white text-3xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-2">测试开始前</h3>
+            <p class="text-gray-600">请放松心情，诚实作答，这将帮助你获得最准确的结果</p>
+          </div>
+          <div class="space-y-4 mb-8">
+            <div class="flex items-start">
+              <i class="fa fa-exclamation-circle text-yellow mt-1 mr-3"></i>
+              <span>每个问题只能选择一个最符合你真实情况的答案</span>
+            </div>
+            <div class="flex items-start">
+              <i class="fa fa-exclamation-circle text-yellow mt-1 mr-3"></i>
+              <span>选择时请凭第一感觉，不要过度思考或纠结</span>
+            </div>
+            <div class="flex items-start">
+              <i class="fa fa-exclamation-circle text-yellow mt-1 mr-3"></i>
+              <span>测试结果仅用于自我认知，没有好坏之分</span>
+            </div>
+          </div>
+          <button id="start-test" class="btn-primary w-full">
+            开始测试 <i class="fa fa-arrow-right ml-2"></i>
+          </button>
+        </div>
+
+        <!-- 题目容器 (初始隐藏) -->
+        <div id="question-container" class="hidden">
+          <!-- 题目将通过JS动态生成 -->
+          <div class="bg-white rounded-2xl p-8 shadow-sm animate-fade-in" id="question-card">
+            <div class="flex justify-between items-center mb-6">
+              <span class="text-sm font-medium text-gray-500" id="question-number">题目 1/30</span>
+              <div class="flex space-x-2">
+                <span class="inline-block w-3 h-3 rounded-full bg-red" title="红色性格"></span>
+                <span class="inline-block w-3 h-3 rounded-full bg-blue" title="蓝色性格"></span>
+                <span class="inline-block w-3 h-3 rounded-full bg-yellow" title="黄色性格"></span>
+                <span class="inline-block w-3 h-3 rounded-full bg-green" title="绿色性格"></span>
+              </div>
+            </div>
+            <h3 class="text-xl font-bold mb-6" id="question-text">这是一道测试题目，你会如何选择？</h3>
+            <div class="grid md:grid-cols-2 gap-4 mb-8" id="options-container">
+              <!-- 选项将通过JS动态生成 -->
+            </div>
+            <div class="flex justify-between">
+              <button id="prev-btn" class="btn-primary bg-white text-dark border border-gray-300 hidden">
+                <i class="fa fa-arrow-left mr-2"></i> 上一题
+              </button>
+              <button id="next-btn" class="btn-primary">
+                下一题 <i class="fa fa-arrow-right ml-2"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 测试结果 (初始隐藏) -->
+        <div id="test-result" class="hidden bg-white rounded-2xl p-8 shadow-sm animate-fade-in">
+          <div class="text-center mb-10">
+            <div id="result-color-circle" class="w-24 h-24 rounded-full mx-auto mb-4 flex items-center justify-center">
+              <i class="fa fa-trophy text-white text-3xl"></i>
+            </div>
+            <h3 class="text-2xl font-bold mb-2" id="result-title">你的性格色彩</h3>
+            <p class="text-gray-600 max-w-xl mx-auto" id="result-desc">基于你的回答，我们分析出了你的主导性格色彩和次要性格色彩</p>
+          </div>
+
+          <!-- 新增饼图展示区域 -->
+          <div class="mb-10">
+            <h4 class="text-xl font-bold mb-4 text-center">性格色彩比例</h4>
+            <div class="chart-container">
+              <canvas id="personality-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- 性格得分 -->
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+            <div class="bg-red bg-opacity-5 rounded-xl p-4 text-center">
+              <div class="text-red font-bold text-2xl mb-1" id="red-score">0</div>
+              <div class="text-sm text-gray-600">红色性格</div>
+            </div>
+            <div class="bg-blue bg-opacity-5 rounded-xl p-4 text-center">
+              <div class="text-blue font-bold text-2xl mb-1" id="blue-score">0</div>
+              <div class="text-sm text-gray-600">蓝色性格</div>
+            </div>
+            <div class="bg-yellow bg-opacity-5 rounded-xl p-4 text-center">
+              <div class="text-yellow font-bold text-2xl mb-1" id="yellow-score">0</div>
+              <div class="text-sm text-gray-600">黄色性格</div>
+            </div>
+            <div class="bg-green bg-opacity-5 rounded-xl p-4 text-center">
+              <div class="text-green font-bold text-2xl mb-1" id="green-score">0</div>
+              <div class="text-sm text-gray-600">绿色性格</div>
+            </div>
+          </div>
+
+          <!-- 性格分析 -->
+          <div id="personality-analysis" class="mb-10">
+            <h4 class="text-xl font-bold mb-4">你的性格分析</h4>
+            <div id="analysis-content" class="text-gray-600 space-y-4">
+              <!-- 分析内容将通过JS动态生成 -->
+            </div>
+          </div>
+
+          <!-- 性格优势与盲点 -->
+          <div class="grid md:grid-cols-2 gap-6 mb-10">
+            <div class="bg-gray-50 rounded-xl p-6">
+              <h4 class="text-lg font-bold mb-4 flex items-center">
+                <i class="fa fa-plus-circle text-green mr-2"></i> 性格优势
+              </h4>
+              <ul id="strengths-list" class="text-gray-600 space-y-2">
+                <!-- 优势将通过JS动态生成 -->
+              </ul>
+            </div>
+            <div class="bg-gray-50 rounded-xl p-6">
+              <h4 class="text-lg font-bold mb-4 flex items-center">
+                <i class="fa fa-minus-circle text-yellow mr-2"></i> 潜在盲点
+              </h4>
+              <ul id="blindspots-list" class="text-gray-600 space-y-2">
+                <!-- 盲点将通过JS动态生成 -->
+              </ul>
+            </div>
+          </div>
+
+          <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4">
+            <button id="restart-test" class="btn-primary bg-white text-dark border border-gray-300 flex-1">
+              <i class="fa fa-refresh mr-2"></i> 重新测试
+            </button>
+            <button id="share-result" class="btn-primary flex-1">
+              <i class="fa fa-share-alt mr-2"></i> 分享结果
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 关于性格色彩区域 -->
+  <section id="about" class="py-16 bg-white">
+    <div class="container mx-auto px-4">
+      <div class="text-center mb-12">
+        <h2 class="text-[clamp(1.8rem,4vw,2.5rem)] font-bold mb-4">关于乐嘉性格色彩</h2>
+        <p class="text-gray-600 max-w-2xl mx-auto">乐嘉性格色彩学是一套简单实用的性格分析工具，帮助人们更好地认识自己和他人</p>
+      </div>
+
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <!-- 红色性格 -->
+        <div class="bg-red bg-opacity-5 rounded-2xl p-6 shadow-sm card-hover">
+          <div class="w-16 h-16 rounded-full bg-red flex items-center justify-center mb-4 mx-auto">
+            <i class="fa fa-fire text-white text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-red text-center mb-4">红色性格</h3>
+          <div class="space-y-3 text-gray-600">
+            <p><strong>核心特质：</strong>热情、乐观、外向、富有感染力</p>
+            <p><strong>行为特点：</strong>喜欢社交，思维敏捷，富有创造力，追求新鲜感</p>
+            <p><strong>代表人物：</strong>热情洋溢的领导者、艺术家、社交达人</p>
+          </div>
+        </div>
+
+        <!-- 蓝色性格 -->
+        <div class="bg-blue bg-opacity-5 rounded-2xl p-6 shadow-sm card-hover">
+          <div class="w-16 h-16 rounded-full bg-blue flex items-center justify-center mb-4 mx-auto">
+            <i class="fa fa-water text-white text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-blue text-center mb-4">蓝色性格</h3>
+          <div class="space-y-3 text-gray-600">
+            <p><strong>核心特质：</strong>理性、严谨、细致、追求完美</p>
+            <p><strong>行为特点：</strong>善于分析，注重细节，计划性强，情感内敛</p>
+            <p><strong>代表人物：</strong>科学家、工程师、设计师、分析师</p>
+          </div>
+        </div>
+
+        <!-- 黄色性格 -->
+        <div class="bg-yellow bg-opacity-5 rounded-2xl p-6 shadow-sm card-hover">
+          <div class="w-16 h-16 rounded-full bg-yellow flex items-center justify-center mb-4 mx-auto">
+            <i class="fa fa-sun-o text-white text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-yellow text-center mb-4">黄色性格</h3>
+          <div class="space-y-3 text-gray-600">
+            <p><strong>核心特质：</strong>自信、果断、坚强、目标导向</p>
+            <p><strong>行为特点：</strong>勇于挑战，富有领导力，结果导向，执行力强</p>
+            <p><strong>代表人物：</strong>企业家、管理者、运动员、探险家</p>
+          </div>
+        </div>
+
+        <!-- 绿色性格 -->
+        <div class="bg-green bg-opacity-5 rounded-2xl p-6 shadow-sm card-hover">
+          <div class="w-16 h-16 rounded-full bg-green flex items-center justify-center mb-4 mx-auto">
+            <i class="fa fa-leaf text-white text-2xl"></i>
+          </div>
+          <h3 class="text-xl font-bold text-green text-center mb-4">绿色性格</h3>
+          <div class="space-y-3 text-gray-600">
+            <p><strong>核心特质：</strong>温和、友善、包容、追求和谐</p>
+            <p><strong>行为特点：</strong>善于倾听，乐于助人，适应性强，心态平和</p>
+            <p><strong>代表人物：</strong>教育家、心理咨询师、外交家、团队协作者</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-12 bg-gray-50 rounded-2xl p-8 shadow-sm max-w-3xl mx-auto">
+        <h3 class="text-xl font-bold mb-4 text-center">性格色彩的应用价值</h3>
+        <div class="grid md:grid-cols-3 gap-6">
+          <div class="text-center">
+            <div class="w-12 h-12 rounded-full bg-dark flex items-center justify-center mx-auto mb-4">
+              <i class="fa fa-users text-white"></i>
+            </div>
+            <h4 class="font-bold mb-2">人际关系</h4>
+            <p class="text-gray-600 text-sm">理解不同性格的沟通方式，改善人际关系</p>
+          </div>
+          <div class="text-center">
+            <div class="w-12 h-12 rounded-full bg-dark flex items-center justify-center mx-auto mb-4">
+              <i class="fa fa-briefcase text-white"></i>
+            </div>
+            <h4 class="font-bold mb-2">职业发展</h4>
+            <p class="text-gray-600 text-sm">根据性格优势选择职业方向，提升职业竞争力</p>
+          </div>
+          <div class="text-center">
+            <div class="w-12 h-12 rounded-full bg-dark flex items-center justify-center mx-auto mb-4">
+              <i class="fa fa-heart text-white"></i>
+            </div>
+            <h4 class="font-bold mb-2">自我成长</h4>
+            <p class="text-gray-600 text-sm">认识自身优势与不足，实现个人成长与突破</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 页脚 -->
+  <footer class="bg-dark text-white py-12">
+    <div class="container mx-auto px-4">
+      <div class="grid md:grid-cols-3 gap-8">
+        <div>
+          <div class="flex items-center space-x-2 mb-4">
+            <div class="flex space-x-1">
+              <div class="w-6 h-6 rounded-full bg-red"></div>
+              <div class="w-6 h-6 rounded-full bg-blue"></div>
+              <div class="w-6 h-6 rounded-full bg-yellow"></div>
+              <div class="w-6 h-6 rounded-full bg-green"></div>
+            </div>
+            <span class="text-xl font-bold">性格色彩测试</span>
+          </div>
+          <p class="text-gray-400 mb-4">基于乐嘉性格色彩学的专业测试工具，帮助你探索真实自我，改善人际关系，实现个人成长。</p>
+          <div class="flex space-x-4">
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">
+              <i class="fa fa-weibo text-xl"></i>
+            </a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">
+              <i class="fa fa-wechat text-xl"></i>
+            </a>
+            <a href="#" class="text-gray-400 hover:text-white transition-colors">
+              <i class="fa fa-qq text-xl"></i>
+            </a>
+          </div>
+        </div>
+
+  </footer>
+
+  <!-- 回到顶部按钮 -->
+  <button id="back-to-top" class="fixed bottom-8 right-8 w-12 h-12 rounded-full bg-dark text-white shadow-lg flex items-center justify-center opacity-0 invisible transition-all duration-300 hover:bg-opacity-90">
+    <i class="fa fa-arrow-up"></i>
+  </button>
+
+  <!-- JavaScript 代码 -->
+  <script>
+    // 测试题目数据（扩展到30道）
+    const questions = [
+      {
+        id: 1,
+        text: "当你参加聚会时，你更倾向于：",
+        options: [
+          { text: "主动认识新朋友，成为聚会的焦点", color: "red" },
+          { text: "观察周围的人和事，与熟悉的人深入交流", color: "blue" },
+          { text: "主导聚会的话题和活动安排", color: "yellow" },
+          { text: "随和地参与，享受轻松的氛围", color: "green" }
+        ]
+      },
+      {
+        id: 2,
+        text: "当你需要做一个重要决定时，你会：",
+        options: [
+          { text: "凭直觉快速做出决定，享受冒险", color: "red" },
+          { text: "收集充分信息，仔细分析后再决定", color: "blue" },
+          { text: "明确目标，果断决策并付诸行动", color: "yellow" },
+          { text: "参考他人意见，寻求共识后再决定", color: "green" }
+        ]
+      },
+      {
+        id: 3,
+        text: "当工作中出现突发状况时，你会：",
+        options: [
+          { text: "灵活应对，寻找创新的解决方案", color: "red" },
+          { text: "冷静分析，按部就班地解决问题", color: "blue" },
+          { text: "迅速采取行动，控制局面", color: "yellow" },
+          { text: "保持镇定，寻求团队支持", color: "green" }
+        ]
+      },
+      {
+        id: 4,
+        text: "你更喜欢哪种工作方式？",
+        options: [
+          { text: "充满变化和挑战，富有创造力", color: "red" },
+          { text: "结构清晰，注重细节和质量", color: "blue" },
+          { text: "目标明确，能快速看到成果", color: "yellow" },
+          { text: "氛围和谐，团队协作顺畅", color: "green" }
+        ]
+      },
+      {
+        id: 5,
+        text: "当你与他人发生分歧时，你会：",
+        options: [
+          { text: "直接表达自己的观点，希望说服对方", color: "red" },
+          { text: "理性分析分歧点，寻求逻辑上的共识", color: "blue" },
+          { text: "坚持自己的立场，争取达成目标", color: "yellow" },
+          { text: "尽量妥协，维持关系的和谐", color: "green" }
+        ]
+      },
+      {
+        id: 6,
+        text: "你在休闲时间更愿意：",
+        options: [
+          { text: "参加各种社交活动，结识新朋友", color: "red" },
+          { text: "阅读、学习或进行独自的兴趣爱好", color: "blue" },
+          { text: "进行有挑战性的运动或游戏", color: "yellow" },
+          { text: "在家放松，享受宁静的时光", color: "green" }
+        ]
+      },
+      {
+        id: 7,
+        text: "当你收到批评时，你的反应是：",
+        options: [
+          { text: "当场回应，解释自己的想法", color: "red" },
+          { text: "认真思考批评的合理性，私下反思", color: "blue" },
+          { text: "不服气，想证明自己是对的", color: "yellow" },
+          { text: "接受批评，避免冲突", color: "green" }
+        ]
+      },
+      {
+        id: 8,
+        text: "你对未来的规划更倾向于：",
+        options: [
+          { text: "顺其自然，享受当下的乐趣", color: "red" },
+          { text: "制定详细计划，逐步实现目标", color: "blue" },
+          { text: "设定远大目标，积极追求成功", color: "yellow" },
+          { text: "保持稳定，避免太大变化", color: "green" }
+        ]
+      },
+      {
+        id: 9,
+        text: "在团队合作中，你更擅长：",
+        options: [
+          { text: "激发团队氛围，促进沟通", color: "red" },
+          { text: "制定计划，确保细节落实", color: "blue" },
+          { text: "领导团队，推动目标实现", color: "yellow" },
+          { text: "配合他人，做好协调工作", color: "green" }
+        ]
+      },
+      {
+        id: 10,
+        text: "当你需要表达情感时，你会：",
+        options: [
+          { text: "直接表达，情感丰富外露", color: "red" },
+          { text: "含蓄表达，注重情感的深度", color: "blue" },
+          { text: "理性表达，强调实际需求", color: "yellow" },
+          { text: "温和表达，避免情绪波动", color: "green" }
+        ]
+      },
+      {
+        id: 11,
+        text: "你对新事物的态度是：",
+        options: [
+          { text: "充满好奇，乐于尝试", color: "red" },
+          { text: "谨慎观察，了解清楚后再决定", color: "blue" },
+          { text: "评估价值，快速做出判断", color: "yellow" },
+          { text: "顺其自然，不主动尝试", color: "green" }
+        ]
+      },
+      {
+        id: 12,
+        text: "当你面临压力时，你会：",
+        options: [
+          { text: "通过娱乐和社交缓解压力", color: "red" },
+          { text: "独自思考，寻找解决办法", color: "blue" },
+          { text: "迎接挑战，将压力转化为动力", color: "yellow" },
+          { text: "调整心态，接受现实", color: "green" }
+        ]
+      },
+      {
+        id: 13,
+        text: "你更喜欢哪种沟通方式？",
+        options: [
+          { text: "面对面交流，富有感染力", color: "red" },
+          { text: "书面沟通，清晰准确", color: "blue" },
+          { text: "直接高效，重点突出", color: "yellow" },
+          { text: "温和委婉，避免冲突", color: "green" }
+        ]
+      },
+      {
+        id: 14,
+        text: "在学习新技能时，你会：",
+        options: [
+          { text: "快速掌握要点，边学边用", color: "red" },
+          { text: "系统学习，注重理论基础", color: "blue" },
+          { text: "设定目标，注重实际应用", color: "yellow" },
+          { text: "循序渐进，稳步提升", color: "green" }
+        ]
+      },
+      {
+        id: 15,
+        text: "你对规则的态度是：",
+        options: [
+          { text: "灵活变通，不拘泥于规则", color: "red" },
+          { text: "严格遵守，认为规则很重要", color: "blue" },
+          { text: "必要时遵守，以结果为导向", color: "yellow" },
+          { text: "愿意遵守，避免麻烦", color: "green" }
+        ]
+      },
+      {
+        id: 16,
+        text: "当你完成一项任务时，你更关注：",
+        options: [
+          { text: "过程的乐趣和体验", color: "red" },
+          { text: "结果的质量和完美度", color: "blue" },
+          { text: "目标的达成和成就感", color: "yellow" },
+          { text: "团队的认可和和谐", color: "green" }
+        ]
+      },
+      {
+        id: 17,
+        text: "你在社交场合中通常是：",
+        options: [
+          { text: "活跃气氛，带动话题", color: "red" },
+          { text: "认真倾听，偶尔发表见解", color: "blue" },
+          { text: "表达观点，影响他人", color: "yellow" },
+          { text: "默默参与，配合他人", color: "green" }
+        ]
+      },
+      {
+        id: 18,
+        text: "你对时间的管理方式是：",
+        options: [
+          { text: "灵活安排，随机应变", color: "red" },
+          { text: "详细规划，严格执行", color: "blue" },
+          { text: "优先处理重要事项，高效利用", color: "yellow" },
+          { text: "按部就班，不紧不慢", color: "green" }
+        ]
+      },
+      {
+        id: 19,
+        text: "当你遇到困难时，你会：",
+        options: [
+          { text: "乐观面对，相信总会解决", color: "red" },
+          { text: "深入分析，寻找根本原因", color: "blue" },
+          { text: "积极寻找解决方案，不轻易放弃", color: "yellow" },
+          { text: "寻求帮助，避免独自承担", color: "green" }
+        ]
+      },
+      {
+        id: 20,
+        text: "你对生活的态度更接近：",
+        options: [
+          { text: "充满激情，追求丰富多彩", color: "red" },
+          { text: "追求品质，注重内在感受", color: "blue" },
+          { text: "积极进取，实现自我价值", color: "yellow" },
+          { text: "平淡是真，享受简单生活", color: "green" }
+        ]
+      },
+      {
+        id: 21,
+        text: "当朋友向你倾诉烦恼时，你会：",
+        options: [
+          { text: "热情回应，分享自己的类似经历", color: "red" },
+          { text: "理性分析，给出具体的解决建议", color: "blue" },
+          { text: "鼓励对方振作，制定行动方案", color: "yellow" },
+          { text: "耐心倾听，给予情感支持", color: "green" }
+        ]
+      },
+      {
+        id: 22,
+        text: "当计划被突然打乱时，你会：",
+        options: [
+          { text: "觉得很有趣，期待新的可能性", color: "red" },
+          { text: "感到不安，尽快制定新的计划", color: "blue" },
+          { text: "迅速调整，确保目标仍能实现", color: "yellow" },
+          { text: "随遇而安，不急于做出改变", color: "green" }
+        ]
+      },
+      {
+        id: 23,
+        text: "你对赞美和认可的态度是：",
+        options: [
+          { text: "很享受被赞美，会感到非常开心", color: "red" },
+          { text: "对真诚的赞美会欣然接受，但不刻意追求", color: "blue" },
+          { text: "认为自己值得被认可，这是能力的证明", color: "yellow" },
+          { text: "不太在意，觉得做好自己就好", color: "green" }
+        ]
+      },
+      {
+        id: 24,
+        text: "在团队中，你更希望扮演的角色是：",
+        options: [
+          { text: "创意提供者，带来新想法", color: "red" },
+          { text: "计划执行者，确保细节到位", color: "blue" },
+          { text: "领导者，负责决策和方向", color: "yellow" },
+          { text: "协调者，促进团队合作", color: "green" }
+        ]
+      },
+      {
+        id: 25,
+        text: "当你需要完成一项长期任务时，你会：",
+        options: [
+          { text: "先充满热情地开始，遇到问题再解决", color: "red" },
+          { text: "制定详细计划，按阶段完成", color: "blue" },
+          { text: "设定明确目标，高效推进", color: "yellow" },
+          { text: "稳步进行，避免过度压力", color: "green" }
+        ]
+      },
+      {
+        id: 26,
+        text: "你对竞争的看法是：",
+        options: [
+          { text: "竞争很有趣，能带来激情", color: "red" },
+          { text: "适度竞争可以促进进步", color: "blue" },
+          { text: "竞争是必要的，要争取胜利", color: "yellow" },
+          { text: "不喜欢竞争，更倾向于合作", color: "green" }
+        ]
+      },
+      {
+        id: 27,
+        text: "当你需要向他人解释复杂的事情时，你会：",
+        options: [
+          { text: "用生动有趣的方式，让它变得简单易懂", color: "red" },
+          { text: "逻辑清晰，注重细节和准确性", color: "blue" },
+          { text: "直接点明核心，强调重点", color: "yellow" },
+          { text: "耐心细致，确保对方完全理解", color: "green" }
+        ]
+      },
+      {
+        id: 28,
+        text: "你对生活中的变化的态度是：",
+        options: [
+          { text: "期待变化，喜欢新鲜感", color: "red" },
+          { text: "谨慎对待变化，需要时间适应", color: "blue" },
+          { text: "拥抱变化，视其为成长的机会", color: "yellow" },
+          { text: "不太喜欢变化，更倾向于稳定", color: "green" }
+        ]
+      },
+      {
+        id: 29,
+        text: "当你有了一个新想法时，你会：",
+        options: [
+          { text: "立即分享给他人，寻求反馈", color: "red" },
+          { text: "先完善想法，再考虑分享", color: "blue" },
+          { text: "尽快付诸行动，实现这个想法", color: "yellow" },
+          { text: "先观察，看看是否有必要实施", color: "green" }
+        ]
+      },
+      {
+        id: 30,
+        text: "你认为成功最重要的因素是：",
+        options: [
+          { text: "热情和创造力", color: "red" },
+          { text: "计划和坚持", color: "blue" },
+          { text: "目标和行动力", color: "yellow" },
+          { text: "和谐的人际关系", color: "green" }
+        ]
+      }
+    ];
+
+    // 性格分析数据
+    const personalityData = {
+      red: {
+        title: "红色性格主导",
+        description: "你热情洋溢，充满活力，喜欢社交和新鲜事物。你乐观开朗，富有创造力，能给周围的人带来快乐和动力。",
+        strengths: [
+          "热情积极，富有感染力",
+          "创造力强，思维敏捷",
+          "善于社交，人缘好",
+          "乐观开朗，能快速从挫折中恢复"
+        ],
+        blindspots: [
+          "可能缺乏耐心，容易冲动",
+          "有时不够专注，容易分心",
+          "可能过度承诺，难以兑现",
+          "情绪波动较大"
+        ]
+      },
+      blue: {
+        title: "蓝色性格主导",
+        description: "你理性严谨，注重细节和质量。你善于分析和规划，追求完美，做事有条理，是团队中可靠的执行者。",
+        strengths: [
+          "逻辑思维强，善于分析",
+          "注重细节，追求完美",
+          "计划性强，做事有条理",
+          "有耐心，坚持不懈"
+        ],
+        blindspots: [
+          "可能过于挑剔，吹毛求疵",
+          "有时过于谨慎，错失机会",
+          "情感内敛，不善于表达",
+          "容易陷入细节，忽略整体"
+        ]
+      },
+      yellow: {
+        title: "黄色性格主导",
+        description: "你自信果断，目标明确，富有领导力。你勇于挑战，结果导向，执行力强，能在压力下保持冷静并推动事情发展。",
+        strengths: [
+          "目标明确，执行力强",
+          "自信果断，富有领导力",
+          "勇于挑战，不畏困难",
+          "结果导向，效率高"
+        ],
+        blindspots: [
+          "可能过于强势，忽视他人感受",
+          "有时缺乏耐心，急于求成",
+          "可能过于固执，听不进意见",
+          "对失败的容忍度低"
+        ]
+      },
+      green: {
+        title: "绿色性格主导",
+        description: "你温和友善，善于倾听，追求和谐与稳定。你适应性强，有耐心，是团队中的调和者，能很好地与不同性格的人合作。",
+        strengths: [
+          "温和友善，善于倾听",
+          "适应性强，心态平和",
+          "善于协调，促进和谐",
+          "有耐心，不易急躁"
+        ],
+        blindspots: [
+          "可能过于妥协，缺乏主见",
+          "有时缺乏动力，安于现状",
+          "不善于拒绝他人",
+          "在压力下可能选择逃避"
+        ]
+      }
+    };
+
+    // 全局变量
+    let currentQuestionIndex = 0;
+    let scores = { red: 0, blue: 0, yellow: 0, green: 0 };
+    let userAnswers = [];
+    let personalityChart = null;
+
+    // DOM 元素
+    const testIntro = document.getElementById('test-intro');
+    const questionContainer = document.getElementById('question-container');
+    const questionCard = document.getElementById('question-card');
+    const questionNumber = document.getElementById('question-number');
+    const questionText = document.getElementById('question-text');
+    const optionsContainer = document.getElementById('options-container');
+    const prevBtn = document.getElementById('prev-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const progressBar = document.getElementById('progress-bar');
+    const progressText = document.getElementById('progress-text');
+    const testResult = document.getElementById('test-result');
+    const startTestBtn = document.getElementById('start-test');
+    const restartTestBtn = document.getElementById('restart-test');
+    const shareResultBtn = document.getElementById('share-result');
+    const backToTopBtn = document.getElementById('back-to-top');
+    const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+    const mobileMenu = document.getElementById('mobile-menu');
+    const navbar = document.getElementById('navbar');
+
+    // 初始化事件监听
+    function initEventListeners() {
+      // 开始测试按钮
+      startTestBtn.addEventListener('click', startTest);
+      
+      // 上一题/下一题按钮
+      prevBtn.addEventListener('click', goToPrevQuestion);
+      nextBtn.addEventListener('click', goToNextQuestion);
+      
+      // 重新测试按钮
+      restartTestBtn.addEventListener('click', restartTest);
+      
+      // 分享结果按钮
+      shareResultBtn.addEventListener('click', shareResult);
+      
+      // 移动端菜单按钮
+      mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+      
+      // 滚动事件监听
+      window.addEventListener('scroll', handleScroll);
+    }
+
+    // 开始测试
+    function startTest() {
+      testIntro.classList.add('hidden');
+      questionContainer.classList.remove('hidden');
+      currentQuestionIndex = 0;
+      userAnswers = new Array(questions.length).fill(null);
+      renderQuestion(currentQuestionIndex);
+      updateProgress();
+      
+      // 滚动到题目位置
+      questionContainer.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 渲染题目
+    function renderQuestion(index) {
+      const question = questions[index];
+      questionNumber.textContent = `题目 ${question.id}/30`;
+      questionText.textContent = question.text;
+      
+      // 清空选项容器
+      optionsContainer.innerHTML = '';
+      
+      // 渲染选项
+      question.options.forEach((option, optIndex) => {
+        const optionCard = document.createElement('div');
+        optionCard.className = `option-card border rounded-xl p-4 cursor-pointer ${userAnswers[index] === optIndex ? 'option-selected' : ''}`;
+        optionCard.innerHTML = `
+          <div class="flex items-start">
+            <div class="w-6 h-6 rounded-full ${option.color} flex-shrink-0 mt-0.5 mr-3"></div>
+            <span>${option.text}</span>
+          </div>
+        `;
+        
+        // 选项点击事件
+        optionCard.addEventListener('click', () => {
+          // 移除其他选项的选中状态
+          document.querySelectorAll('.option-card').forEach(card => {
+            card.classList.remove('option-selected');
+          });
+          
+          // 添加当前选项的选中状态
+          optionCard.classList.add('option-selected');
+          
+          // 保存答案
+          userAnswers[index] = optIndex;
+        });
+        
+        optionsContainer.appendChild(optionCard);
+      });
+      
+      // 更新按钮状态
+      prevBtn.classList.toggle('hidden', index === 0);
+      nextBtn.textContent = index === questions.length - 1 ? '查看结果' : '下一题';
+      nextBtn.innerHTML = index === questions.length - 1 ? 
+        '查看结果 <i class="fa fa-arrow-right ml-2"></i>' : 
+        '下一题 <i class="fa fa-arrow-right ml-2"></i>';
+    }
+
+    // 上一题
+    function goToPrevQuestion() {
+      if (currentQuestionIndex > 0) {
+        currentQuestionIndex--;
+        renderQuestion(currentQuestionIndex);
+        updateProgress();
+      }
+    }
+
+    // 下一题
+    function goToNextQuestion() {
+      // 检查是否已选择答案
+      if (userAnswers[currentQuestionIndex] === null) {
+        alert('请选择一个选项后再继续');
+        return;
+      }
+      
+      if (currentQuestionIndex < questions.length - 1) {
+        currentQuestionIndex++;
+        renderQuestion(currentQuestionIndex);
+        updateProgress();
+      } else {
+        // 最后一题，计算结果
+        calculateResult();
+        showResult();
+      }
+    }
+
+    // 更新进度条
+    function updateProgress() {
+      const progress = ((currentQuestionIndex + 1) / questions.length) * 100;
+      progressBar.style.width = `${progress}%`;
+      progressText.textContent = `${currentQuestionIndex + 1}/30`;
+    }
+
+    // 计算测试结果
+    function calculateResult() {
+      // 重置分数
+      scores = { red: 0, blue: 0, yellow: 0, green: 0 };
+      
+      // 计算每个颜色的得分
+      userAnswers.forEach((answerIndex, questionIndex) => {
+        if (answerIndex !== null) {
+          const color = questions[questionIndex].options[answerIndex].color;
+          scores[color]++;
+        }
+      });
+    }
+
+    // 显示测试结果
+    function showResult() {
+      questionContainer.classList.add('hidden');
+      testResult.classList.remove('hidden');
+      
+      // 更新分数显示
+      document.getElementById('red-score').textContent = scores.red;
+      document.getElementById('blue-score').textContent = scores.blue;
+      document.getElementById('yellow-score').textContent = scores.yellow;
+      document.getElementById('green-score').textContent = scores.green;
+      
+      // 确定主导性格
+      const sortedColors = Object.entries(scores).sort((a, b) => b[1] - a[1]);
+      const dominantColor = sortedColors[0][0];
+      const secondaryColor = sortedColors[1][0];
+      
+      // 更新结果标题和描述
+      document.getElementById('result-title').textContent = 
+        `${personalityData[dominantColor].title}，辅以${personalityData[secondaryColor].title.split('主导')[0]}`;
+      
+      document.getElementById('result-desc').textContent = 
+        `${personalityData[dominantColor].description} 同时你也具备${personalityData[secondaryColor].title.split('主导')[0]}的特质。`;
+      
+      // 更新结果颜色 circle
+      const resultColorCircle = document.getElementById('result-color-circle');
+      resultColorCircle.className = `w-24 h-24 rounded-full mx-auto mb-4 flex items-center justify-center ${dominantColor}`;
+      
+      // 更新性格分析内容
+      const analysisContent = document.getElementById('analysis-content');
+      analysisContent.innerHTML = `
+        <p>${personalityData[dominantColor].description}</p>
+        <p>作为${personalityData[dominantColor].title.split('主导')[0]}，你在团队中通常扮演着${getRoleDescription(dominantColor)}的角色。</p>
+        <p>你的次要性格色彩是${secondaryColor === 'red' ? '红色' : secondaryColor === 'blue' ? '蓝色' : secondaryColor === 'yellow' ? '黄色' : '绿色'}，这让你在${getSecondaryTraitDescription(secondaryColor)}方面也有不错的表现。</p>
+      `;
+      
+      // 更新优势和盲点列表
+      const strengthsList = document.getElementById('strengths-list');
+      const blindspotsList = document.getElementById('blindspots-list');
+      
+      strengthsList.innerHTML = '';
+      personalityData[dominantColor].strengths.forEach(strength => {
+        const li = document.createElement('li');
+        li.innerHTML = `<i class="fa fa-check text-green mr-2"></i>${strength}`;
+        strengthsList.appendChild(li);
+      });
+      
+      blindspotsList.innerHTML = '';
+      personalityData[dominantColor].blindspots.forEach(blindspot => {
+        const li = document.createElement('li');
+        li.innerHTML = `<i class="fa fa-exclamation text-yellow mr-2"></i>${blindspot}`;
+        blindspotsList.appendChild(li);
+      });
+      
+      // 生成饼图
+      generatePersonalityChart();
+      
+      // 滚动到结果顶部
+      testResult.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 生成性格色彩饼图
+    function generatePersonalityChart() {
+      const ctx = document.getElementById('personality-chart').getContext('2d');
+      
+      // 如果已有图表实例，先销毁
+      if (personalityChart) {
+        personalityChart.destroy();
+      }
+      
+      // 创建新图表
+      personalityChart = new Chart(ctx, {
+        type: 'pie',
+        data: {
+          labels: ['红色性格', '蓝色性格', '黄色性格', '绿色性格'],
+          datasets: [{
+            data: [scores.red, scores.blue, scores.yellow, scores.green],
+            backgroundColor: [
+              '#E74C3C',  // 红色
+              '#3498DB',  // 蓝色
+              '#F1C40F',  // 黄色
+              '#2ECC71'   // 绿色
+            ],
+            borderWidth: 1,
+            borderColor: '#ffffff'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: {
+                padding: 20,
+                font: {
+                  size: 14
+                }
+              }
+            },
+            tooltip: {
+              callbacks: {
+                label: function(context) {
+                  const label = context.label || '';
+                  const value = context.raw || 0;
+                  const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                  const percentage = Math.round((value / total) * 100);
+                  return `${label}: ${value} (${percentage}%)`;
+                }
+              }
+            }
+          },
+          animation: {
+            animateScale: true,
+            animateRotate: true
+          }
+        }
+      });
+    }
+
+    // 获取角色描述
+    function getRoleDescription(color) {
+      const roles = {
+        red: "创意提供者和气氛营造者",
+        blue: "计划制定者和细节执行者",
+        yellow: "领导者和目标推动者",
+        green: "协调者和团队粘合剂"
+      };
+      return roles[color];
+    }
+
+    // 获取次要特质描述
+    function getSecondaryTraitDescription(color) {
+      const traits = {
+        red: "社交和创意表达",
+        blue: "分析和规划",
+        yellow: "决策和执行",
+        green: "沟通和协调"
+      };
+      return traits[color];
+    }
+
+    // 重新测试
+    function restartTest() {
+      testResult.classList.add('hidden');
+      testIntro.classList.remove('hidden');
+      scores = { red: 0, blue: 0, yellow: 0, green: 0 };
+      userAnswers = [];
+      currentQuestionIndex = 0;
+      progressBar.style.width = '0%';
+      progressText.textContent = '0/30';
+      
+      // 滚动到测试介绍
+      testIntro.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    // 分享结果
+    function shareResult() {
+      alert('结果分享功能即将上线，敬请期待！');
+    }
+
+    // 切换移动端菜单
+    function toggleMobileMenu() {
+      mobileMenu.classList.toggle('hidden');
+    }
+
+    // 处理滚动事件
+    function handleScroll() {
+      // 显示/隐藏回到顶部按钮
+      if (window.scrollY > 300) {
+        backToTopBtn.classList.remove('opacity-0', 'invisible');
+        backToTopBtn.classList.add('opacity-100', 'visible');
+      } else {
+        backToTopBtn.classList.remove('opacity-100', 'visible');
+        backToTopBtn.classList.add('opacity-0', 'invisible');
+      }
+      
+      // 导航栏滚动效果
+      if (window.scrollY > 50) {
+        navbar.classList.add('py-2', 'shadow');
+        navbar.classList.remove('py-3');
+      } else {
+        navbar.classList.add('py-3');
+        navbar.classList.remove('py-2', 'shadow');
+      }
+    }
+
+    // 回到顶部
+    backToTopBtn.addEventListener('click', () => {
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    // 平滑滚动到锚点
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const targetId = this.getAttribute('href');
+        const targetElement = document.querySelector(targetId);
+        
+        if (targetElement) {
+          targetElement.scrollIntoView({ behavior: 'smooth' });
+          
+          // 如果是移动端，点击后关闭菜单
+          if (!mobileMenu.classList.contains('hidden')) {
+            mobileMenu.classList.add('hidden');
+          }
+        }
+      });
+    });
+
+    // 初始化应用
+    function init() {
+      initEventListeners();
+    }
+
+    // 页面加载完成后初始化
+    document.addEventListener('DOMContentLoaded', init);
+  </script>
+</body>
+</html>
